@@ -26,8 +26,15 @@
  <view name="sourcetypes_analysis"/>
 </collection>
 
+<collection label="Threat Support">
+	<view name="soc_threat_analysis"/> 
+	<view name="cisa_cve_known_exploits"/>
+</collection>
+
+
 <collection label="Standards">
- <view name="secmon_baseline"/>
+	<view name="secmon_baseline"/>
+	<view name="assets_owners_raci"/>
 </collection>
 
 
