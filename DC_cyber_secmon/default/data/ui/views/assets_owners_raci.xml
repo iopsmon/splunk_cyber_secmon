@@ -1,0 +1,381 @@
+<form version="1.1" theme="dark">
+  <label>Asset Owners And RACI Matrix</label>
+  <description>Asset ownership, contact information, and RACI assignments for incident response</description>
+     <search id="assets_owners_raci_baseSearch">
+    <query> | inputlookup iops_assets_owners_raci </query>
+  </search>
+
+
+  <fieldset submitButton="false">
+    <input type="dropdown" token="category_filter">
+      <label>Filter by Category</label>
+      <choice value="*">All Categories</choice>
+      <choice value="Application">Application</choice>
+      <choice value="Database">Database</choice>
+      <choice value="Endpoint">Endpoint</choice>
+      <choice value="Network">Network</choice>
+      <choice value="Cloud">Cloud</choice>
+      <choice value="IAM">IAM</choice>
+      <choice value="Security Tools">Security Tools</choice>
+      <default>*</default>
+    </input>
+    
+    <input type="dropdown" token="environment_filter">
+      <label>Filter by Environment</label>
+      <choice value="*">All Environments</choice>
+      <choice value="Production">Production</choice>
+      <choice value="Test">Test</choice>
+      <choice value="Development">Development</choice>
+      <default>*</default>
+    </input>
+    
+    <input type="dropdown" token="criticality_filter">
+      <label>Filter by Criticality</label>
+      <choice value="*">All Criticality Levels</choice>
+      <choice value="Critical">Critical</choice>
+      <choice value="High">High</choice>
+      <choice value="Medium">Medium</choice>
+      <choice value="Low">Low</choice>
+      <default>*</default>
+    </input>
+    
+    <input type="dropdown" token="department_filter">
+      <label>Filter by Department</label>
+      <choice value="*">All Departments</choice>
+      <fieldForLabel>department</fieldForLabel>
+      <fieldForValue>department</fieldForValue>
+       <search base="assets_owners_raci_baseSearch">
+        <query>| stats count by department | fields department</query>
+      </search>
+      <default>*</default>
+    </input>
+    
+    <input type="text" token="search_filter">
+      <label>Search (Asset Name, Owner, Email)</label>
+      <default>*</default>
+    </input>
+  </fieldset>
+  
+  <!-- Header Statistics Row -->
+  <row>
+    <panel>
+      <title>Total Assets</title>
+      <single>
+        <search base="assets_owners_raci_baseSearch">
+          <query>
+
+| search category=$category_filter$ environment=$environment_filter$ business_criticality=$criticality_filter$ department=$department_filter$
+| search asset_name=$search_filter$ OR data_owner=$search_filter$ OR technical_owner=$search_filter$ OR data_owner_email=$search_filter$ OR technical_owner_email=$search_filter$
+| stats count
+          </query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="colorMode">block</option>
+        <option name="rangeColors">["0x65A637","0x6DB7C6"]</option>
+        <option name="underLabel">Registered Assets</option>
+      </single>
+    </panel>
+    
+    <panel>
+      <title>Critical Assets</title>
+      <single>
+        <search base="assets_owners_raci_baseSearch">
+          <query>
+
+| search category=$category_filter$ environment=$environment_filter$ business_criticality=$criticality_filter$ department=$department_filter$
+| search asset_name=$search_filter$ OR data_owner=$search_filter$ OR technical_owner=$search_filter$ OR data_owner_email=$search_filter$ OR technical_owner_email=$search_filter$
+| search business_criticality="Critical"
+| stats count
+          </query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="colorMode">block</option>
+        <option name="rangeColors">["0xD93F3C","0xD93F3C"]</option>
+        <option name="underLabel">Critical Priority Assets</option>
+      </single>
+    </panel>
+    
+    <panel>
+      <title>Production Assets</title>
+      <single>
+        <search base="assets_owners_raci_baseSearch">
+          <query>
+
+| search category=$category_filter$ environment=$environment_filter$ business_criticality=$criticality_filter$ department=$department_filter$
+| search asset_name=$search_filter$ OR data_owner=$search_filter$ OR technical_owner=$search_filter$ OR data_owner_email=$search_filter$ OR technical_owner_email=$search_filter$
+| search environment="Production"
+| stats count
+          </query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="colorMode">block</option>
+        <option name="rangeColors">["0xF7BC38","0xF7BC38"]</option>
+        <option name="underLabel">Production Environment</option>
+      </single>
+    </panel>
+    
+    <panel>
+      <title>Unique Data Owners</title>
+      <single>
+        <search base="assets_owners_raci_baseSearch">
+          <query>
+
+| search category=$category_filter$ environment=$environment_filter$ business_criticality=$criticality_filter$ department=$department_filter$
+| search asset_name=$search_filter$ OR data_owner=$search_filter$ OR technical_owner=$search_filter$ OR data_owner_email=$search_filter$ OR technical_owner_email=$search_filter$
+| stats dc(data_owner) as unique_owners
+          </query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="colorMode">block</option>
+        <option name="rangeColors">["0x6DB7C6","0x6DB7C6"]</option>
+        <option name="underLabel">Different Data Owners</option>
+      </single>
+    </panel>
+  </row>
+  
+  <!-- Asset Distribution Charts Row -->
+  <row>
+    <panel>
+      <title>Assets by Category</title>
+      <chart>
+        <search base="assets_owners_raci_baseSearch">
+          <query>
+
+| search category=$category_filter$ environment=$environment_filter$ business_criticality=$criticality_filter$ department=$department_filter$
+| search asset_name=$search_filter$ OR data_owner=$search_filter$ OR technical_owner=$search_filter$ OR data_owner_email=$search_filter$ OR technical_owner_email=$search_filter$
+| stats count by category
+| sort -count
+          </query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">pie</option>
+        <option name="charting.legend.placement">right</option>
+        <option name="charting.drilldown">none</option>
+      </chart>
+    </panel>
+    
+    <panel>
+      <title>Assets by Business Criticality</title>
+      <chart>
+        <search base="assets_owners_raci_baseSearch">
+
+          <query>
+| search category=$category_filter$ environment=$environment_filter$ business_criticality=$criticality_filter$ department=$department_filter$
+| search asset_name=$search_filter$ OR data_owner=$search_filter$ OR technical_owner=$search_filter$ OR data_owner_email=$search_filter$ OR technical_owner_email=$search_filter$
+| eval criticality_order=case(business_criticality="Critical",1, business_criticality="High",2, business_criticality="Medium",3, business_criticality="Low",4)
+| stats count by business_criticality, criticality_order
+| sort criticality_order
+| fields business_criticality, count
+          </query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">column</option>
+        <option name="charting.legend.placement">none</option>
+        <option name="charting.axisTitleX.text">Criticality Level</option>
+        <option name="charting.axisTitleY.text">Count</option>
+        <option name="charting.fieldColors">{"Critical": 0xD93F3C, "High": 0xF7BC38, "Medium": 0xF8BE34, "Low": 0x65A637}</option>
+        <option name="charting.drilldown">none</option>
+      </chart>
+    </panel>
+  </row>
+  
+  <!-- Environment and Department Distribution Row -->
+  <row>
+    <panel>
+      <title>Assets by Environment</title>
+      <chart>
+        <search base="assets_owners_raci_baseSearch">
+
+          <query>
+
+| search category=$category_filter$ environment=$environment_filter$ business_criticality=$criticality_filter$ department=$department_filter$
+| search asset_name=$search_filter$ OR data_owner=$search_filter$ OR technical_owner=$search_filter$ OR data_owner_email=$search_filter$ OR technical_owner_email=$search_filter$
+| stats count by environment
+| sort -count
+          </query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">bar</option>
+        <option name="charting.legend.placement">none</option>
+        <option name="charting.axisTitleX.text">Count</option>
+        <option name="charting.axisTitleY.text">Environment</option>
+        <option name="charting.drilldown">none</option>
+      </chart>
+    </panel>
+    
+    <panel>
+      <title>Assets by Department</title>
+      <chart>
+        <search base="assets_owners_raci_baseSearch">
+
+          <query>
+
+| search category=$category_filter$ environment=$environment_filter$ business_criticality=$criticality_filter$ department=$department_filter$
+| search asset_name=$search_filter$ OR data_owner=$search_filter$ OR technical_owner=$search_filter$ OR data_owner_email=$search_filter$ OR technical_owner_email=$search_filter$
+| stats count by department
+| sort -count
+          </query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">bar</option>
+        <option name="charting.legend.placement">none</option>
+        <option name="charting.axisTitleX.text">Count</option>
+        <option name="charting.axisTitleY.text">Department</option>
+        <option name="charting.drilldown">none</option>
+      </chart>
+    </panel>
+  </row>
+  
+  <!-- Data Owner and Technical Owner Analysis Row -->
+  <row>
+    <panel>
+      <title>Assets by Data Owner</title>
+      <table>
+       <search base="assets_owners_raci_baseSearch">
+
+          <query>
+
+| search category=$category_filter$ environment=$environment_filter$ business_criticality=$criticality_filter$ department=$department_filter$
+| search asset_name=$search_filter$ OR data_owner=$search_filter$ OR technical_owner=$search_filter$ OR data_owner_email=$search_filter$ OR technical_owner_email=$search_filter$
+| stats count as total_assets, count(eval(business_criticality="Critical")) as critical_assets, count(eval(environment="Production")) as prod_assets by data_owner, data_owner_email, department
+| sort -critical_assets, -total_assets
+| rename data_owner as "Data Owner", data_owner_email as "Email", department as "Department", total_assets as "Total Assets", critical_assets as "Critical Assets", prod_assets as "Production Assets"
+          </query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="wrap">true</option>
+        <option name="rowNumbers">true</option>
+        <option name="count">10</option>
+        <format type="color" field="Critical Assets">
+          <colorPalette type="minMidMax" maxColor="#D93F3C" midColor="#F7BC38" minColor="#65A637"></colorPalette>
+          <scale type="minMidMax" minType="number" minValue="0"></scale>
+        </format>
+      </table>
+    </panel>
+  </row>
+  
+  <row>
+    <panel>
+      <title>Assets by Technical Owner</title>
+      <table>
+       <search base="assets_owners_raci_baseSearch">
+
+          <query>
+
+| search category=$category_filter$ environment=$environment_filter$ business_criticality=$criticality_filter$ department=$department_filter$
+| search asset_name=$search_filter$ OR data_owner=$search_filter$ OR technical_owner=$search_filter$ OR data_owner_email=$search_filter$ OR technical_owner_email=$search_filter$
+| stats count as total_assets, count(eval(business_criticality="Critical")) as critical_assets, count(eval(environment="Production")) as prod_assets by technical_owner, technical_owner_email, department
+| sort -critical_assets, -total_assets
+| rename technical_owner as "Technical Owner", technical_owner_email as "Email", department as "Department", total_assets as "Total Assets", critical_assets as "Critical Assets", prod_assets as "Production Assets"
+          </query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="wrap">true</option>
+        <option name="rowNumbers">true</option>
+        <option name="count">10</option>
+        <format type="color" field="Critical Assets">
+          <colorPalette type="minMidMax" maxColor="#D93F3C" midColor="#F7BC38" minColor="#65A637"></colorPalette>
+          <scale type="minMidMax" minType="number" minValue="0"></scale>
+        </format>
+      </table>
+    </panel>
+  </row>
+  
+  <!-- Critical Assets Quick Reference Table -->
+  <row>
+    <panel>
+      <title>Critical Assets - Quick Reference for Incident Response</title>
+      <table>
+        <search base="assets_owners_raci_baseSearch">
+
+          <query>
+
+| search category=$category_filter$ environment=$environment_filter$ business_criticality=$criticality_filter$ department=$department_filter$
+| search asset_name=$search_filter$ OR data_owner=$search_filter$ OR technical_owner=$search_filter$ OR data_owner_email=$search_filter$ OR technical_owner_email=$search_filter$
+| search business_criticality="Critical"
+| table asset_id, asset_name, category, environment, data_owner, data_owner_email, technical_owner, technical_owner_email, escalation_contact, escalation_email, department, location
+| rename asset_id as "Asset ID", asset_name as "Asset Name", category as "Category", environment as "Environment", data_owner as "Data Owner", data_owner_email as "Data Owner Email", technical_owner as "Technical Owner", technical_owner_email as "Technical Owner Email", escalation_contact as "Escalation Contact", escalation_email as "Escalation Email", department as "Department", location as "Location"
+          </query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="wrap">true</option>
+        <option name="rowNumbers">true</option>
+        <option name="count">20</option>
+      </table>
+    </panel>
+  </row>
+  
+  <!-- Complete Asset Directory -->
+  <row>
+    <panel>
+      <title>Complete Asset Directory - Full RACI Details</title>
+      <table>
+        <search base="assets_owners_raci_baseSearch">
+
+          <query>
+
+| search category=$category_filter$ environment=$environment_filter$ business_criticality=$criticality_filter$ department=$department_filter$
+| search asset_name=$search_filter$ OR data_owner=$search_filter$ OR technical_owner=$search_filter$ OR data_owner_email=$search_filter$ OR technical_owner_email=$search_filter$
+| eval criticality_order=case(business_criticality="Critical",1, business_criticality="High",2, business_criticality="Medium",3, business_criticality="Low",4)
+| sort criticality_order, category, asset_name
+| table asset_id, asset_name, asset_type, category, environment, business_criticality, data_owner, data_owner_email, technical_owner, technical_owner_email, responsible, accountable, consulted, informed, escalation_contact, escalation_email, department, location, notes
+| rename asset_id as "Asset ID", asset_name as "Asset Name", asset_type as "Asset Type", category as "Category", environment as "Environment", business_criticality as "Criticality", data_owner as "Data Owner", data_owner_email as "Data Owner Email", technical_owner as "Technical Owner", technical_owner_email as "Tech Owner Email", responsible as "Responsible", accountable as "Accountable", consulted as "Consulted", informed as "Informed", escalation_contact as "Escalation", escalation_email as "Escalation Email", department as "Department", location as "Location", notes as "Notes"
+          </query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="wrap">true</option>
+        <option name="rowNumbers">true</option>
+        <option name="count">20</option>
+        <format type="color" field="Criticality">
+          <colorPalette type="map">{"Critical": #D93F3C, "High": #F7BC38, "Medium": #F8BE34, "Low": #65A637}</colorPalette>
+        </format>
+      </table>
+    </panel>
+  </row>
+  
+  <!-- Contact Directory by Department -->
+  <row>
+    <panel>
+      <title>Contact Directory - Escalation Contacts by Department</title>
+      <table>
+       <search base="assets_owners_raci_baseSearch">
+
+          <query>
+
+| search category=$category_filter$ environment=$environment_filter$ business_criticality=$criticality_filter$ department=$department_filter$
+| search asset_name=$search_filter$ OR data_owner=$search_filter$ OR technical_owner=$search_filter$ OR data_owner_email=$search_filter$ OR technical_owner_email=$search_filter$
+| stats values(escalation_contact) as escalation_contacts, values(escalation_email) as escalation_emails, count as assets_count by department
+| sort department
+| rename department as "Department", escalation_contacts as "Escalation Contacts", escalation_emails as "Escalation Emails", assets_count as "Number of Assets"
+          </query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="wrap">true</option>
+        <option name="rowNumbers">false</option>
+      </table>
+    </panel>
+  </row>
+  
+</form>

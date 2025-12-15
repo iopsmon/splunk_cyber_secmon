@@ -4,6 +4,8 @@
 
 The Incident Management System is a complete incident tracking and workflow solution built within Splunk for the Cyber Security Monitoring App. It provides SOC analysts with the ability to create, update, and manage security incidents directly from notable alerts.
 
+![Incidents Dashboard](DC_cyber_secmon/static/security_incidents.png)
+
 ---
 
 ## Table of Contents

@@ -3,6 +3,9 @@
 ## Overview
 This document tracks all active security detection use cases deployed in the Cyber Security Monitoring App. Each use case includes data ingestion details, SPL queries, alert configuration, and testing notes.
 
+![Security Alerts Dashboard](DC_cyber_secmon/static/alerts_overview.png)
+
+
 ---
 
 ## Use Case Development Workflow
@@ -54,6 +57,7 @@ Contains key security alerts
 | END_ALT-001 | Suspicious Registry Modification via Direct Device Access | Endpoint | Medium | T1112 | Active | Oct 2025 |
 | END_ALT-002 | Blocked Process Execution Detected| Endpoint | High| T1059 | Active | Oct 2025 |
 | END_ALT-003 | User account has Logged in as root Endpoint | High| T1548.003 | Active | Oct 2025 |
+| END_ALT-004 | Suspicious Scheduled Task Creation| High| T1053.005 | Active | Nov 2025 |
 | IAM_ALT-001 | Multiple Failed Logons | Identity & Access | Medium | T1110 | Active | Oct 2025 |
 | NET_ALT-001 | Exfiltration Over Web Service | Web Service| High | T1567 | Active | Oct 2025 |
 | NET_ALT-002 | AWS Network Port Service Discovery Horizontal | Network | High | T1046 | Active | Nov 2025 |

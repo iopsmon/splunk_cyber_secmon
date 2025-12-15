@@ -1,0 +1,191 @@
+<form version="1.1" theme="dark" script="threat_feed.js">
+  <label>SOC Threat Analysis Dashboard</label>
+  <description>Threat Intelligence &amp; Data Model Investigation</description>
+  
+  <fieldset submitButton="true" autoRun="false">
+    <input type="time" token="time_token">
+      <label>Time Range</label>
+      <default>
+        <earliest>-24h@h</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+    <input type="text" token="search_filter" searchWhenChanged="false">
+      <label>Authentication Search Filter</label>
+      <default>*</default>
+    </input>
+    <input type="dropdown" token="auth_action">
+      <label>Authentication Action</label>
+      <choice value="*">All Actions</choice>
+      <choice value="success">Success</choice>
+      <choice value="failure">Failure</choice>
+      <default>*</default>
+    </input>
+  </fieldset>
+
+  <row>
+    <panel>
+      <title>Authentication Activity Overview</title>
+      <single>
+        <search>
+          <query>| tstats count from datamodel=Authentication where Authentication.action=$auth_action$ by Authentication.action | rename Authentication.action as action</query>
+          <earliest>$time_token.earliest$</earliest>
+          <latest>$time_token.latest$</latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="rangeColors">["0x65A637","0x6DB7C6","0xF7BC38","0xF58F39","0xD93F3C"]</option>
+        <option name="underLabel">Total Events</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Failed Authentication Events</title>
+      <single>
+        <search>
+          <query>| tstats count from datamodel=Authentication where Authentication.action=failure | rename Authentication.action as action</query>
+          <earliest>$time_token.earliest$</earliest>
+          <latest>$time_token.latest$</latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="rangeColors">["0x65A637","0xF7BC38","0xD93F3C"]</option>
+        <option name="rangeValues">[100,1000]</option>
+        <option name="underLabel">Failed Logins</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Unique Users</title>
+      <single>
+        <search>
+          <query>| tstats dc(Authentication.user) as unique_users from datamodel=Authentication where Authentication.action=$auth_action$</query>
+          <earliest>$time_token.earliest$</earliest>
+          <latest>$time_token.latest$</latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="underLabel">Distinct Users</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Unique Sources</title>
+      <single>
+        <search>
+          <query>| tstats dc(Authentication.src) as unique_sources from datamodel=Authentication where Authentication.action=$auth_action$</query>
+          <earliest>$time_token.earliest$</earliest>
+          <latest>$time_token.latest$</latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="underLabel">Source IPs</option>
+      </single>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Authentication Data Model Search</title>
+      <table>
+        <search>
+          <query>| tstats summariesonly=false count from datamodel=Authentication where Authentication.action=$auth_action$ $search_filter$ by Authentication.user Authentication.src Authentication.dest Authentication.action Authentication.app _time span=1m 
+| rename Authentication.* as * 
+| sort -_time 
+| head 100</query>
+          <earliest>$time_token.earliest$</earliest>
+          <latest>$time_token.latest$</latest>
+        </search>
+        <option name="drilldown">row</option>
+        <option name="refresh.display">progressbar</option>
+        <option name="count">10</option>
+        <drilldown>
+          <link target="_blank">/app/search/search?q=search%20index%3D*%20user%3D$row.user$%20src%3D$row.src$&amp;earliest=$time_token.earliest$&amp;latest=$time_token.latest$</link>
+        </drilldown>
+      </table>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Top Failed Authentication Users</title>
+      <chart>
+        <search>
+          <query>| tstats count from datamodel=Authentication where Authentication.action=failure by Authentication.user 
+| rename Authentication.user as user 
+| sort -count 
+| head 10</query>
+          <earliest>$time_token.earliest$</earliest>
+          <latest>$time_token.latest$</latest>
+        </search>
+        <option name="charting.chart">bar</option>
+        <option name="charting.axisTitleX.text">Count</option>
+        <option name="charting.axisTitleY.text">User</option>
+        <option name="charting.drilldown">all</option>
+        <drilldown>
+          <link target="_blank">/app/search/search?q=search%20%7C%20datamodel%20Authentication%20search%20%7C%20search%20Authentication.user%3D$click.value$&amp;earliest=$time_token.earliest$&amp;latest=$time_token.latest$</link>
+        </drilldown>
+      </chart>
+    </panel>
+    <panel>
+      <title>Authentication Activity Timeline</title>
+      <chart>
+        <search>
+          <query>| tstats count from datamodel=Authentication where Authentication.action=$auth_action$ by Authentication.action _time span=1h 
+| rename Authentication.action as action 
+| timechart span=1h sum(count) by action</query>
+          <earliest>$time_token.earliest$</earliest>
+          <latest>$time_token.latest$</latest>
+        </search>
+        <option name="charting.chart">column</option>
+        <option name="charting.axisTitleX.text">Time</option>
+        <option name="charting.axisTitleY.text">Events</option>
+        <option name="charting.legend.placement">bottom</option>
+      </chart>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Splunk Security Research - Latest Detections</title>
+      <html>
+        <div style="padding: 10px;">
+          <p style="margin-bottom: 10px;">Latest detection content from Splunk Security Research team. Click titles to view full detection details.</p>
+          <div id="splunk_research_feed" style="max-height: 400px; overflow-y: auto;">
+            <p style="color: #999;">Loading Splunk Security Research feed...</p>
+          </div>
+        </div>
+      </html>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>CISA Known Exploited Vulnerabilities (KEV) - Recent Additions</title>
+      <html>
+        <div style="padding: 10px;">
+          <p style="margin-bottom: 10px;">Recently added vulnerabilities from CISA's Known Exploited Vulnerabilities catalog. These are actively exploited in the wild.</p>
+          <div id="cisa_kev_feed" style="max-height: 400px; overflow-y: auto;">
+            <p style="color: #999;">Loading CISA KEV catalog...</p>
+          </div>
+        </div>
+      </html>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Quick Links &amp; Resources</title>
+      <html>
+        <div style="padding: 15px;">
+          <h3 style="color: #00a8e1; margin-bottom: 10px;">Threat Intelligence Sources</h3>
+          <ul style="line-height: 2;">
+            <li><a href="https://research.splunk.com/detections/" target="_blank" style="color: #00a8e1;">Splunk Security Research</a> - Latest detection content</li>
+            <li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" style="color: #00a8e1;">CISA KEV Catalog</a> - Known exploited vulnerabilities</li>
+            <li><a href="https://attack.mitre.org/" target="_blank" style="color: #00a8e1;">MITRE ATT&amp;CK</a> - Adversary tactics and techniques</li>
+            <li><a href="https://www.cisa.gov/news-events/cybersecurity-advisories" target="_blank" style="color: #00a8e1;">CISA Advisories</a> - Current cybersecurity alerts</li>
+          </ul>
+          <h3 style="color: #00a8e1; margin-top: 20px; margin-bottom: 10px;">Investigation Resources</h3>
+          <ul style="line-height: 2;">
+            <li><a href="/app/search/search" target="_blank" style="color: #00a8e1;">Open Search</a> - Launch new investigation</li>
+            <li><a href="/app/SplunkEnterpriseSecuritySuite/incident_review" target="_blank" style="color: #00a8e1;">Notable Events</a> - Review alerts (if ES enabled)</li>
+          </ul>
+        </div>
+      </html>
+    </panel>
+  </row>
+  
+</form>

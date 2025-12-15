@@ -4,6 +4,7 @@
 
 The SOC Manager Dashboard provides real-time visibility into Security Operations Center (SOC) performance, incident management effectiveness, and team productivity. Designed for managers, team leads, and executives, this dashboard delivers actionable insights without overwhelming detail.
 
+![Soc Management Dashboard](DC_cyber_secmon/static/soc_mgr_overview.png)
 ---
 
 ## Dashboard Overview

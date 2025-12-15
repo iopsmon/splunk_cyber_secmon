@@ -4,6 +4,8 @@
 
 The Security Monitoring Baseline is a comprehensive framework designed to help organizations identify, track, and measure their security monitoring coverage across their IT infrastructure. This baseline serves as a strategic tool for security teams to ensure they have adequate visibility into potential threats and can detect security incidents effectively.
 
+![Security Monitoring Baseline Dashboard](DC_cyber_secmon/static/secmon_baseline.png)
+
 ---
 
 ## Why This is Important
